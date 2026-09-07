@@ -114,10 +114,28 @@ def create_diagram(output_path: str, nodes: list, edges: list, page_name: str = 
     except Exception as e:
         return json.dumps({"status": "error", "message": str(e)})
 
-def export_diagram(input_path: str, output_path: str, format: str = "png", page_index: int = 1) -> str:
-    """Export a .drawio XML diagram to PNG, SVG, PDF, or JPEG using desktop CLI."""
+def export_diagram(
+    input_path: str,
+    output_path: str,
+    format: str = "png",
+    page_index: int = 1,
+    transparent: bool = False,
+    border: int = 25,
+    scale: float = 2.0,
+    theme: str = "light"
+) -> str:
+    """Export a .drawio XML diagram to PNG, SVG, PDF, or JPEG using desktop CLI with solid white background and retina scale."""
     try:
-        res = DrawIOExporter.export(input_path, output_path, fmt=format, page_index=page_index)
+        res = DrawIOExporter.export(
+            input_path,
+            output_path,
+            fmt=format,
+            page_index=page_index,
+            transparent=transparent,
+            border=border,
+            scale=scale,
+            theme=theme
+        )
         return json.dumps({"status": "success", "exported_path": res})
     except Exception as e:
         return json.dumps({"status": "error", "message": str(e)})
@@ -319,7 +337,11 @@ FALLBACK_TOOLS = [
                 "input_path": {"type": "string", "description": "Path to input .drawio file"},
                 "output_path": {"type": "string", "description": "Output image path"},
                 "format": {"type": "string", "default": "png", "description": "Format: png, svg, pdf, jpg"},
-                "page_index": {"type": "integer", "default": 1, "description": "Page index (1-based)"}
+                "page_index": {"type": "integer", "default": 1, "description": "Page index (1-based)"},
+                "transparent": {"type": "boolean", "default": False, "description": "Whether image has transparent background (default False for crisp solid white)"},
+                "border": {"type": "integer", "default": 25, "description": "Breathing margin border in pixels (default 25)"},
+                "scale": {"type": "number", "default": 2.0, "description": "High-DPI Retina scale factor (default 2.0)"},
+                "theme": {"type": "string", "default": "light", "description": "Desktop rendering theme: light (solid white) or dark"}
             },
             "required": ["input_path", "output_path"]
         }

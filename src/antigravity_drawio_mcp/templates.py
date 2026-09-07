@@ -26,8 +26,18 @@ def generate_smart_diagram(output_path, nodes, edges, containers=None, layout_di
         role = n.get("role", "primary")
 
         # Default dimensions by shape
-        def_w = 70 if shape == "actor" else (160 if shape == "cylinder" else 150)
-        def_h = 100 if shape == "actor" else (75 if shape == "cylinder" else 65)
+        if shape in ["actor"]:
+            def_w, def_h = 70, 100
+        elif shape in ["cylinder", "database"]:
+            def_w, def_h = 160, 75
+        elif shape in ["diamond", "decision", "rhombus"]:
+            def_w, def_h = 130, 80
+        elif shape in ["pill_badge", "start", "end", "terminator"]:
+            def_w, def_h = 130, 50
+        elif shape in ["hexagon"]:
+            def_w, def_h = 140, 70
+        else:
+            def_w, def_h = 150, 65
 
         w = float(n.get("width", def_w))
         h = float(n.get("height", def_h))

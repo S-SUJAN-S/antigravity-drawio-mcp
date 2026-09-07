@@ -194,5 +194,73 @@ class TestV2AdvancedMCP(unittest.TestCase):
 
         print("Test 10: All New v2.0 Server Tool Wrappers PASSED!")
 
+    def test_11_flowchart_shapes_and_mermaid_enhancements(self):
+        from antigravity_drawio_mcp.mermaid_converter import MermaidToDrawIO
+        from antigravity_drawio_mcp.server import export_diagram as mcp_export
+
+        # 1. Test Smart Flowchart Diagram Generation
+        fc_path = os.path.join(self.output_dir, "flowchart_smart.drawio")
+        nodes = [
+            {"id": "n_start", "label": "Start Process", "shape": "start"},
+            {"id": "n_decision", "label": "Is Valid?", "shape": "decision"},
+            {"id": "n_proc", "label": "Process Data", "shape": "process"},
+            {"id": "n_db", "label": "Database Store", "shape": "database"},
+            {"id": "n_end", "label": "Finish", "shape": "end"}
+        ]
+        edges = [
+            {"source": "n_start", "target": "n_decision"},
+            {"source": "n_decision", "target": "n_proc", "label": "Yes"},
+            {"source": "n_decision", "target": "n_end", "label": "No"},
+            {"source": "n_proc", "target": "n_db"},
+            {"source": "n_db", "target": "n_end"}
+        ]
+        res = json.loads(mcp_smart(fc_path, nodes, edges, layout_direction="TB", title="Flowchart Test"))
+        self.assertEqual(res["status"], "success")
+        self.assertTrue(os.path.exists(fc_path))
+
+        with open(fc_path, encoding="utf-8") as f:
+            xml_content = f.read()
+        self.assertIn("rhombus", xml_content)
+        self.assertIn("arcSize=50", xml_content)
+        self.assertIn("shape=cylinder3", xml_content)
+
+        # 2. Test Mermaid Flowchart with Stadium, Database, Subroutine, Hexagon
+        mmd_code = """
+        flowchart TD
+            A([Start Workflow]) --> B{Evaluate Condition}
+            B -- Pass --> C[[Execute Subroutine]]
+            C --> D[(Save Database)]
+            B -- Fail --> E{{Hexagon Review}}
+            D --> F([End])
+            E --> F
+        """
+        xml_mmd = MermaidToDrawIO.convert(mmd_code)
+        self.assertIn("arcSize=50", xml_mmd)
+        self.assertIn("rhombus", xml_mmd)
+        self.assertIn("shape=cylinder3", xml_mmd)
+        self.assertIn("shape=process", xml_mmd)
+        self.assertIn("shape=hexagon", xml_mmd)
+
+        # 3. Test Mermaid LR orientation
+        mmd_lr = """
+        flowchart LR
+            S([Input]) --> P[Worker] --> T([Output])
+        """
+        xml_lr = MermaidToDrawIO.convert(mmd_lr)
+        self.assertIn("arcSize=50", xml_lr)
+
+        # 4. Test export_diagram wrapper arguments
+        res_exp = json.loads(mcp_export(
+            input_path=fc_path,
+            output_path=os.path.join(self.output_dir, "test_flowchart.png"),
+            format="png",
+            transparent=False,
+            border=25,
+            scale=2.0,
+            theme="light"
+        ))
+        self.assertEqual(res_exp["status"], "success")
+        print("Test 11: Flowchart Shapes, Mermaid Enhancements & Exporter Options PASSED!")
+
 if __name__ == "__main__":
     unittest.main()

@@ -34,12 +34,21 @@ class MermaidToDrawIO:
         raw_edges = []
         all_node_ids = set()
 
+        direction = "TB"
+
         for line in lines:
             line_clean = line.strip()
             if not line_clean:
                 continue
 
             if line_clean.startswith("graph") or line_clean.startswith("flowchart"):
+                parts = line_clean.split()
+                if len(parts) > 1:
+                    dir_tag = parts[1].upper()
+                    if dir_tag in ["LR", "RL"]:
+                        direction = "LR"
+                    elif dir_tag in ["TB", "TD", "BT"]:
+                        direction = "TB"
                 continue
 
             # Subgraph end block
@@ -87,41 +96,88 @@ class MermaidToDrawIO:
                     continue
 
             # Extract node shapes & labels
-            # 1. Rhombus {Decision} -> rhombus;whiteSpace=wrap;html=1;
+            # 1. Stadium ([Terminator / Start / End])
+            for match in re.finditer(r'([\w\-]+)\s*\(\["?(.*?)"?\]\)', line_clean):
+                nid, nval = match.group(1), match.group(2).strip('"\'')
+                node_labels[nid] = nval
+                node_styles[nid] = "rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;"
+                all_node_ids.add(nid)
+                if subgraph_stack:
+                    for active_sub in subgraph_stack:
+                        if nid not in active_sub["nodes"]:
+                            active_sub["nodes"].append(nid)
+
+            # 2. Database [(Cylinder)]
+            for match in re.finditer(r'([\w\-]+)\s*\[\("?(.*?)"?\)\]', line_clean):
+                nid, nval = match.group(1), match.group(2).strip('"\'')
+                node_labels[nid] = nval
+                node_styles[nid] = "shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;"
+                all_node_ids.add(nid)
+                if subgraph_stack:
+                    for active_sub in subgraph_stack:
+                        if nid not in active_sub["nodes"]:
+                            active_sub["nodes"].append(nid)
+
+            # 3. Subroutine [[Process]]
+            for match in re.finditer(r'([\w\-]+)\s*\[\["?(.*?)"?\]\]', line_clean):
+                nid, nval = match.group(1), match.group(2).strip('"\'')
+                node_labels[nid] = nval
+                node_styles[nid] = "shape=process;backgroundOutline=1;rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;"
+                all_node_ids.add(nid)
+                if subgraph_stack:
+                    for active_sub in subgraph_stack:
+                        if nid not in active_sub["nodes"]:
+                            active_sub["nodes"].append(nid)
+
+            # 4. Hexagon {{Preparation}}
+            for match in re.finditer(r'([\w\-]+)\s*\{\{"?(.*?)"?\}\}', line_clean):
+                nid, nval = match.group(1), match.group(2).strip('"\'')
+                node_labels[nid] = nval
+                node_styles[nid] = "shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;"
+                all_node_ids.add(nid)
+                if subgraph_stack:
+                    for active_sub in subgraph_stack:
+                        if nid not in active_sub["nodes"]:
+                            active_sub["nodes"].append(nid)
+
+            # 5. Rhombus {Decision} -> rhombus;whiteSpace=wrap;html=1;
             for match in re.finditer(r'([\w\-]+)\s*\{"?(.*?)"?\}', line_clean):
                 nid, nval = match.group(1), match.group(2).strip('"\'')
-                node_labels[nid] = nval
-                node_styles[nid] = "rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;"
-                all_node_ids.add(nid)
+                if nid not in node_labels:
+                    node_labels[nid] = nval
+                    node_styles[nid] = "rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;"
+                    all_node_ids.add(nid)
                 if subgraph_stack:
                     for active_sub in subgraph_stack:
                         if nid not in active_sub["nodes"]:
                             active_sub["nodes"].append(nid)
 
-            # 2. Rounded (Label) -> rounded=1;whiteSpace=wrap;html=1;arcSize=30;
+            # 6. Rounded (Label) -> rounded=1;whiteSpace=wrap;html=1;arcSize=30;
             for match in re.finditer(r'([\w\-]+)\s*\("?(.*?)"?\)', line_clean):
                 nid, nval = match.group(1), match.group(2).strip('"\'')
-                node_labels[nid] = nval
-                node_styles[nid] = "rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;"
-                all_node_ids.add(nid)
+                if nid not in node_labels:
+                    node_labels[nid] = nval
+                    node_styles[nid] = "rounded=1;whiteSpace=wrap;html=1;arcSize=30;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;"
+                    all_node_ids.add(nid)
                 if subgraph_stack:
                     for active_sub in subgraph_stack:
                         if nid not in active_sub["nodes"]:
                             active_sub["nodes"].append(nid)
 
-            # 3. Rectangle [Label] -> rounded=0;whiteSpace=wrap;html=1;
+            # 7. Rectangle [Label] -> rounded=0;whiteSpace=wrap;html=1;
             for match in re.finditer(r'([\w\-]+)\s*\["?(.*?)"?\]', line_clean):
                 nid, nval = match.group(1), match.group(2).strip('"\'')
-                node_labels[nid] = nval
-                node_styles[nid] = "rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;"
-                all_node_ids.add(nid)
+                if nid not in node_labels:
+                    node_labels[nid] = nval
+                    node_styles[nid] = "rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;"
+                    all_node_ids.add(nid)
                 if subgraph_stack:
                     for active_sub in subgraph_stack:
                         if nid not in active_sub["nodes"]:
                             active_sub["nodes"].append(nid)
 
             # Strip node shape bracket annotations for clean edge parsing
-            cleaned_line = re.sub(r'([\w\-]+)\s*(?:\[[^\]]*\]|\{[^\}]*\}|\([^\)]*\))', r'\1', line_clean)
+            cleaned_line = re.sub(r'([\w\-]+)\s*(?:\(\[[^\]]*\]\)|\(\([^\)]*\)\)|\[\([^)]*\)\]|\[\[[^\]]*\]\]|\{\{[^\}]*\}\}|\[[^\]]*\]|\{[^\}]*\}|\([^\)]*\))', r'\1', line_clean)
 
             # Multi-hop arrow chain parsing on line
             matches = list(ARROW_CONNECTOR_PATTERN.finditer(cleaned_line))
@@ -236,14 +292,22 @@ class MermaidToDrawIO:
             d = depths[nid]
             depth_columns[d].append(nid)
 
-        # Assign coordinates: x = 80 + depth * 250, y = 80 + row * 110
+        # Assign coordinates according to parsed direction (TB = top-to-bottom vertical flowchart, LR = left-to-right)
         node_coords = {}
-        for col_idx in sorted(depth_columns.keys()):
-            col_nodes = depth_columns[col_idx]
-            x_pos = 80 + col_idx * 250
-            for row_idx, nid in enumerate(col_nodes):
-                y_pos = 80 + row_idx * 110
-                node_coords[nid] = (x_pos, y_pos)
+        if direction == "LR":
+            for col_idx in sorted(depth_columns.keys()):
+                col_nodes = depth_columns[col_idx]
+                x_pos = 80 + col_idx * 250
+                for row_idx, nid in enumerate(col_nodes):
+                    y_pos = 80 + row_idx * 110
+                    node_coords[nid] = (x_pos, y_pos)
+        else:
+            for layer_idx in sorted(depth_columns.keys()):
+                layer_nodes = depth_columns[layer_idx]
+                y_pos = 80 + layer_idx * 140
+                for col_idx, nid in enumerate(layer_nodes):
+                    x_pos = 80 + col_idx * 240
+                    node_coords[nid] = (x_pos, y_pos)
 
         # Build hierarchy and calculate subgraph bounding boxes bottom-up
         sub_by_id = {sub["id"]: sub for sub in all_subgraphs}

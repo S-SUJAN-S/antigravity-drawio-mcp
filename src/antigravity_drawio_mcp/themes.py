@@ -89,14 +89,22 @@ THEMES = {
 
 SHAPE_STYLES = {
     "rectangle": "rounded=0;whiteSpace=wrap;html=1;",
+    "process": "rounded=0;whiteSpace=wrap;html=1;",
     "rounded_rect": "rounded=1;whiteSpace=wrap;html=1;arcSize=10;",
     "pill_badge": "rounded=1;whiteSpace=wrap;html=1;arcSize=50;",
+    "start": "rounded=1;whiteSpace=wrap;html=1;arcSize=50;",
+    "end": "rounded=1;whiteSpace=wrap;html=1;arcSize=50;",
+    "terminator": "rounded=1;whiteSpace=wrap;html=1;arcSize=50;",
     "cylinder": "shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;",
+    "database": "shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;",
     "cloud": "ellipse;shape=cloud;whiteSpace=wrap;html=1;",
     "actor": "shape=umlActor;verticalLabelPosition=top;verticalAlign=bottom;html=1;outlineConnect=0;",
     "document": "shape=document;whiteSpace=wrap;html=1;boundedLbl=1;",
     "hexagon": "shape=hexagon;perimeter=hexagonPerimeter2;whiteSpace=wrap;html=1;fixedSize=1;",
     "diamond": "rhombus;whiteSpace=wrap;html=1;",
+    "decision": "rhombus;whiteSpace=wrap;html=1;",
+    "rhombus": "rhombus;whiteSpace=wrap;html=1;",
+    "subroutine": "shape=process;backgroundOutline=1;rounded=0;whiteSpace=wrap;html=1;",
     "queue": "shape=singleRack;whiteSpace=wrap;html=1;",
     "swimlane": "swimlane;whiteSpace=wrap;html=1;collapsible=0;dropTarget=0;startSize=28;horizontal=1;fontStyle=1;fontSize=12;"
 }
